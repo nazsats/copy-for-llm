@@ -2,7 +2,7 @@
   "name": "copy-for-llm",
   "displayName": "Copy for LLM",
   "description": "Copy code with its file path and line numbers, ready to paste into an AI chat.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "nazsats",
   "license": "MIT",
   "author": "Nazrul Ansari",
