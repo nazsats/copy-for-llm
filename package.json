@@ -1,0 +1,106 @@
+{
+  "name": "copy-for-llm",
+  "displayName": "Copy for LLM",
+  "description": "Copy code with its file path and line numbers, ready to paste into an AI chat.",
+  "version": "0.1.0",
+  "publisher": "nazsats",
+  "license": "MIT",
+  "author": "Nazrul Ansari",
+  "homepage": "https://nazsats.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nazsats/copy-for-llm.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nazsats/copy-for-llm/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#0f1116",
+    "theme": "dark"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "llm",
+    "chatgpt",
+    "claude",
+    "copilot",
+    "clipboard",
+    "copy",
+    "context",
+    "prompt"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "copyForLlm.copy",
+        "title": "Copy for LLM",
+        "category": "Copy for LLM"
+      },
+      {
+        "command": "copyForLlm.copyOpenTabs",
+        "title": "Copy All Open Files for LLM",
+        "category": "Copy for LLM"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "copyForLlm.copy",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c",
+        "when": "editorTextFocus"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "copyForLlm.copy",
+          "group": "9_cutcopypaste@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Copy for LLM",
+      "properties": {
+        "copyForLlm.pathStyle": {
+          "type": "string",
+          "enum": [
+            "relative",
+            "absolute",
+            "basename"
+          ],
+          "default": "relative",
+          "description": "How the file path is written in the copied header.",
+          "enumDescriptions": [
+            "Path relative to the workspace root (recommended)",
+            "Full path on disk",
+            "File name only"
+          ]
+        },
+        "copyForLlm.includeLineNumbers": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include the line range when copying a selection."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}

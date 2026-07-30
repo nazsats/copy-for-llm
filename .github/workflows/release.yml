@@ -1,0 +1,45 @@
+name: Release
+
+# Publishes to both marketplaces when you push a version tag:
+#   npm version patch      (bumps package.json and creates the tag)
+#   git push --follow-tags
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run compile
+
+      - name: Package
+        run: npx @vscode/vsce package
+
+      # Attach the .vsix to the GitHub release so people can sideload it.
+      - name: Upload to GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: "*.vsix"
+
+      # VS Code Marketplace. Token from dev.azure.com, scope Marketplace → Manage.
+      - name: Publish to VS Code Marketplace
+        run: npx @vscode/vsce publish -p "$VSCE_PAT"
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+
+      # Open VSX — this is what Cursor, Windsurf and VSCodium install from.
+      # Skipping it cuts out a large share of developers.
+      - name: Publish to Open VSX
+        run: npx ovsx publish *.vsix -p "$OVSX_PAT"
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
