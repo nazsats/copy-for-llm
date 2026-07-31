@@ -36,7 +36,10 @@ jobs:
           files: "*.vsix"
 
       # VS Code Marketplace. Token from dev.azure.com, scope Marketplace → Manage.
+      # Skipped rather than failed when the secret is absent, so tagging a
+      # release still works before the publisher account exists.
       - name: Publish to VS Code Marketplace
+        if: ${{ secrets.VSCE_PAT != '' }}
         run: npx @vscode/vsce publish -p "$VSCE_PAT"
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
@@ -44,6 +47,33 @@ jobs:
       # Open VSX — this is what Cursor, Windsurf and VSCodium install from.
       # Skipping it cuts out a large share of developers.
       - name: Publish to Open VSX
-        run: npx ovsx publish *.vsix -p "$OVSX_PAT"
+        if: ${{ secrets.OVSX_PAT != '' }}
+        run: |
+          # Idempotent: succeeds the first time, harmless 409 afterwards.
+          npx ovsx create-namespace nazsats -p "$OVSX_PAT" || true
+          npx ovsx publish *.vsix -p "$OVSX_PAT"
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
+
+      # Booleans, never the secret values themselves — interpolating a secret
+      # into a run block would paste it straight into the shell.
+      - name: Summary
+        env:
+          HAS_VSCE: ${{ secrets.VSCE_PAT != '' }}
+          HAS_OVSX: ${{ secrets.OVSX_PAT != '' }}
+        run: |
+          {
+            echo "### Release $GITHUB_REF_NAME"
+            echo ""
+            echo "- GitHub release: published with .vsix attached"
+            if [ "$HAS_VSCE" = "true" ]; then
+              echo "- VS Code Marketplace: published"
+            else
+              echo "- VS Code Marketplace: **skipped** — set the \`VSCE_PAT\` secret"
+            fi
+            if [ "$HAS_OVSX" = "true" ]; then
+              echo "- Open VSX: published"
+            else
+              echo "- Open VSX: **skipped** — set the \`OVSX_PAT\` secret"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
