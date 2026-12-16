@@ -1,145 +1,43 @@
 # Copy for LLM
 
-**Copy code with its file path attached — so the AI knows what it's looking at.**
+Copy a selection from VS Code as Markdown with its file path, syntax highlighting and original line numbers. The extension builds the text locally and writes it to the clipboard.
 
-You paste a snippet into Claude or ChatGPT. It asks which file that's from. You type the path
-by hand. Again.
+## Use the extension
 
-This fixes that. Select some code, press **Ctrl+Alt+C**, and your clipboard has:
+Select code and press **Ctrl+Alt+C** on Windows or Linux, or **Cmd+Alt+C** on macOS. The same command is available in the editor context menu and Command Palette.
+
+- With no selection, the command copies the current file.
+- With several selections, it creates one block per selection in document order.
+- **Copy All Open Files for LLM** combines open files in one clipboard entry.
+
+For example, selecting a line from a TypeScript file produces this Markdown.
 
 ````
-`src/api/contact/route.ts` lines 24–39
+`src/format.ts` line 12
 
-```ts
-export async function POST(request: NextRequest) {
-  const body = await request.json();
-  ...
-}
+```typescript
+export const label = (name: string) => name.trim();
 ```
 ````
-
-Paste it. The model already knows the file, the line numbers and the language.
-
-> **Status:** built and working, Marketplace listing coming shortly. Until then, grab the
-> `.vsix` from [Releases](https://github.com/nazsats/copy-for-llm/releases) and install it with
-> `code --install-extension copy-for-llm-<version>.vsix`. See [Progress](#progress) for where
-> things stand.
-
----
-
-## What it does
-
-**Copy for LLM** — `Ctrl+Alt+C` (`Cmd+Alt+C` on Mac)
-
-Copies your selection with its path and line range. No selection? It copies the whole file.
-Multiple cursors? One block per selection, in top-to-bottom order.
-
-**Copy All Open Files for LLM** — from the Command Palette
-
-Dumps every open tab as one context block. For when the question is *"how do these fit
-together?"* rather than *"what's wrong with this function?"*
-
-Both commands are in the Command Palette under **Copy for LLM**, and the first one is in the
-editor right-click menu.
-
----
 
 ## Settings
 
-| Setting | Default | What it does |
-|---|---|---|
-| `copyForLlm.pathStyle` | `relative` | `relative`, `absolute`, or `basename` |
-| `copyForLlm.includeLineNumbers` | `true` | Include the line range for partial selections |
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `copyForLlm.pathStyle` | `relative` | Choose `relative`, `absolute` or `basename` for the file header. |
+| `copyForLlm.includeLineNumbers` | `true` | Include line numbers for partial selections. |
 
----
+Use `basename` to omit directory names. Files outside a workspace can show absolute paths even in relative mode. Review the clipboard for private paths, keys and unrelated files before sharing it.
 
-## Why bother
+## Run from source
 
-Two reasons a bare snippet gets you a worse answer:
-
-**The model can't see your project.** File path is the cheapest possible context — it tells the
-model this is a Next.js route handler, not a random async function, without you explaining it.
-
-**Line numbers make replies actionable.** "Change line 31" beats "change the line with the
-regex on it."
-
-It's a small thing you do fifty times a day, which is exactly the kind of thing worth
-automating.
-
----
-
-## Install
-
-Once the Marketplace listing is live, search **Copy for LLM** in the Extensions panel, or:
-
-```
-ext install nazsats.copy-for-llm
-```
-
-In the meantime, download the `.vsix` from
-[Releases](https://github.com/nazsats/copy-for-llm/releases) and either run:
-
-```
-code --install-extension copy-for-llm-0.1.1.vsix
-```
-
-or use the Extensions panel → `···` menu → **Install from VSIX…**
-
-Open VSX (Cursor, Windsurf, VSCodium) is on the list too — see below.
-
----
-
-## Progress
-
-Built in the open, shipped in small steps. Last updated **July 2026**.
-
-**Done**
-
-- [x] `Copy for LLM` — selection, or whole file when nothing is selected
-- [x] `Copy All Open Files for LLM` for whole-project questions
-- [x] Multi-cursor support, one block per selection
-- [x] `pathStyle` and `includeLineNumbers` settings
-- [x] Warning before copying a very large paste
-- [x] Keybinding, context menu, and Command Palette entries
-- [x] CI that packages and releases on a version tag
-- [x] MIT licensed, zero runtime dependencies
-
-**Next**
-
-- [ ] Publish to the VS Code Marketplace
-- [ ] Publish to [Open VSX](https://open-vsx.org) for Cursor, Windsurf and VSCodium
-- [ ] Automated tests for the snippet builder
-
-**Ideas**
-
-- [ ] Copy several files at once from the Explorer
-- [ ] Git branch or commit SHA in the header
-- [ ] A configurable header format
-
-Suggestions welcome — open an issue if there's a format or workflow you'd want supported.
-
----
-
-## Privacy
-
-The extension reads the file you're looking at and writes to your clipboard. That's all.
-
-No telemetry, no network calls, no dependencies. Nothing leaves your machine — where you paste
-it afterwards is up to you.
-
----
-
-## Contributing
-
-Bugs and ideas: [github.com/nazsats/copy-for-llm/issues](https://github.com/nazsats/copy-for-llm/issues)
-
-```bash
+```sh
 git clone https://github.com/nazsats/copy-for-llm.git
 cd copy-for-llm
-npm install
-# press F5 in VS Code to launch a window with the extension loaded
+npm ci
+npm run compile
 ```
 
----
+Open the folder in VS Code and press **F5** to launch an Extension Development Host. The [extension entry point](src/extension.ts) contains the formatter and command handlers.
 
-MIT © [Nazrul Ansari](https://nazsats.com)
+[Report an issue](https://github.com/nazsats/copy-for-llm/issues) · [MIT license](LICENSE)
